@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "unpublished",
+  "status": "published",
   "appId": "com.pixelsend.app",
   "appName": "Pixel Send",
   "channel": "stable",
@@ -15,5 +15,5 @@
     "apkSize": 2609893,
     "sha256": "a52c13ed027d9dbed370591112dcd11b3800f9a90175f42949b5be375dd0fb02"
   },
-  "note": "First public release. Keep status unpublished until the release is published and installation/update compatibility has been tested."
+  "note": "First public release published. The APK is signed with the verified production release certificate. Existing debug installations require a clean-install or migration plan before installing this release."
 }
