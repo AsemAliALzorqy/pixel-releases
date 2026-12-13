@@ -14,6 +14,7 @@
   "downloadUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/download/v1.4.0/app-release.apk",
   "releasePage": "https://github.com/AsemAliALzorqy/pixel-releases/releases/tag/v1.4.0",
   "signingCertificateSha256": "62:E0:1D:C4:29:4A:5E:44:B8:5A:5D:C1:CD:66:1E:76:98:EB:4A:62:86:67:63:03:48:70:FD:71:4A:64:47:BC",
-  "status": "draft",
-  "notes": "This is the first public release. The 1.4.0 version reflects the app's existing build version; there are no earlier public releases."
+  "status": "published",
+  "notes": "This is the first public release. The 1.4.0 version reflects the app's existing build version; there are no earlier public releases.",
+  "publishedAt": "2026-12-13T13:12:18Z"
 }
