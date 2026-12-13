@@ -1,0 +1,19 @@
+{
+  "appName": "Pixel Send",
+  "appId": "com.pixelsend.app",
+  "channel": "stable",
+  "version": "1.4.0",
+  "versionCode": 14,
+  "tag": "v1.4.0",
+  "releaseType": "first-public-release",
+  "platform": "android",
+  "packageType": "apk",
+  "fileName": "app-release.apk",
+  "fileSizeBytes": 2609893,
+  "sha256": "a52c13ed027d9dbed370591112dcd11b3800f9a90175f42949b5be375dd0fb02",
+  "downloadUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/download/v1.4.0/app-release.apk",
+  "releasePage": "https://github.com/AsemAliALzorqy/pixel-releases/releases/tag/v1.4.0",
+  "signingCertificateSha256": "62:E0:1D:C4:29:4A:5E:44:B8:5A:5D:C1:CD:66:1E:76:98:EB:4A:62:86:67:63:03:48:70:FD:71:4A:64:47:BC",
+  "status": "draft",
+  "notes": "This is the first public release. The 1.4.0 version reflects the app's existing build version; there are no earlier public releases."
+}
