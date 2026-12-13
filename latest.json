@@ -4,6 +4,16 @@
   "appId": "com.pixelsend.app",
   "appName": "Pixel Send",
   "channel": "stable",
-  "latest": null,
-  "note": "This manifest is a draft. The app updater must ignore it until status is changed to published after a signed APK is released."
+  "latest": {
+    "version": "1.4.0",
+    "versionCode": 14,
+    "tag": "v1.4.0",
+    "title": "Pixel Send v1.4.0",
+    "releaseNotesUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/tag/v1.4.0",
+    "apkUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/download/v1.4.0/app-release.apk",
+    "apkFile": "app-release.apk",
+    "apkSize": 2609893,
+    "sha256": "a52c13ed027d9dbed370591112dcd11b3800f9a90175f42949b5be375dd0fb02"
+  },
+  "note": "First public release. Keep status unpublished until the release is published and installation/update compatibility has been tested."
 }
