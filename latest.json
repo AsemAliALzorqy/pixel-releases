@@ -5,15 +5,13 @@
   "appName": "Pixel Send",
   "channel": "stable",
   "latest": {
-    "version": "1.4.0",
-    "versionCode": 14,
-    "tag": "v1.4.0",
-    "title": "Pixel Send v1.4.0",
-    "releaseNotesUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/tag/v1.4.0",
-    "apkUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/download/v1.4.0/app-release.apk",
-    "apkFile": "app-release.apk",
-    "apkSize": 2609893,
-    "sha256": "a52c13ed027d9dbed370591112dcd11b3800f9a90175f42949b5be375dd0fb02"
+    "version": "1.4.1",
+    "versionCode": 15,
+    "tag": "v1.4.1",
+    "title": "Pixel Send v1.4.1 (Update Detection Test)",
+    "releaseNotesUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/tag/v1.4.1",
+    "apkUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/download/v1.4.1/app-release.apk",
+    "apkFile": "app-release.apk"
   },
-  "note": "First public release published. The APK is signed with the verified production release certificate. Existing debug installations require a clean-install or migration plan before installing this release."
+  "note": "TEST ONLY: Update discovery and in-app prompt validation. The v1.4.1 APK has not been uploaded; do not use the download action until the real signed APK is published."
 }
