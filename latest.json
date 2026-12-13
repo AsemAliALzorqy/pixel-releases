@@ -5,15 +5,15 @@
   "appName": "Pixel Send",
   "channel": "stable",
   "latest": {
-    "version": "1.4.1",
-    "versionCode": 15,
-    "tag": "v1.4.1-test",
-    "title": "Pixel Send v1.4.1 (اختبار)",
+    "version": "1.4.0",
+    "versionCode": 14,
+    "tag": "v1.4.0",
+    "title": "Pixel Send v1.4.0",
     "releaseNotesUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/tag/v1.4.0",
     "apkUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/download/v1.4.0/app-release.apk",
     "apkFile": "app-release.apk",
     "apkSize": 2609893,
     "sha256": "a52c13ed027d9dbed370591112dcd11b3800f9a90175f42949b5be375dd0fb02"
   },
-  "note": "TEMPORARY UPDATE-CHECK TEST ONLY. Version 1.4.1 is not a real release. Do not download or install the APK from this test manifest."
+  "note": "First public release published. The APK is signed with the verified production release certificate. Existing debug installations require a clean-install or migration plan before installing this release."
 }
