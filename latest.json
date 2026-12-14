@@ -1,4 +1,3 @@
-
 {
   "schemaVersion": 1,
   "status": "published",
@@ -6,15 +5,15 @@
   "appName": "Pixel Send",
   "channel": "stable",
   "latest": {
-    "version": "1.4.1",
-    "versionCode": 15,
-    "tag": "v1.4.1",
-    "title": "Pixel Send v1.4.1",
-    "releaseNotesUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/tag/v1.4.1",
-    "apkUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/download/v1.4.1/app-release.apk",
+    "version": "1.4.2",
+    "versionCode": 16,
+    "tag": "v1.4.2",
+    "title": "Pixel Send v1.4.2",
+    "releaseNotesUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/tag/v1.4.2",
+    "apkUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/download/v1.4.2/app-release.apk",
     "apkFile": "app-release.apk",
-    "apkSize": 2622418,
-    "sha256": "c40869c046881318f2c3e80fc930b2af6498f5836f5096ad8d05fd82a841ca7e"
+    "apkSize": 2624926,
+    "sha256": "27e76757ee8b205c39f9810081599705423df4c70334a36e4426e0e63217648f"
   },
-  "note": "Pixel Send v1.4.1 is now available."
+  "note": "Pixel Send v1.4.2 متاح الآن."
 }
