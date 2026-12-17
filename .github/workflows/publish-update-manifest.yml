@@ -22,16 +22,14 @@ jobs:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set up Android SDK tools
+      - name: Set up Android SDK build tools
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0'
 
-      - name: Read APK version metadata
-        id: apk
-        env:
-          ANDROID_BUILD_TOOLS_VERSION: "35.0.0"
+      - name: Add aapt to PATH
         run: |
-          sdkmanager "build-tools;${ANDROID_BUILD_TOOLS_VERSION}"
-          echo "${ANDROID_HOME}/build-tools/${ANDROID_BUILD_TOOLS_VERSION}" >> "$GITHUB_PATH"
+          echo "${ANDROID_HOME}/build-tools/35.0.0" >> "$GITHUB_PATH"
 
       - name: Validate release and build manifest
         env:
