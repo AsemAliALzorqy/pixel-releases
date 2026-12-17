@@ -1,0 +1,141 @@
+name: Publish Pixel Send update manifest
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pixel-send-release-manifest
+  cancel-in-progress: false
+
+jobs:
+  publish-manifest:
+    if: github.event.release.draft == false && github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Android SDK tools
+        uses: android-actions/setup-android@v3
+
+      - name: Read APK version metadata
+        id: apk
+        env:
+          ANDROID_BUILD_TOOLS_VERSION: "35.0.0"
+        run: |
+          sdkmanager "build-tools;${ANDROID_BUILD_TOOLS_VERSION}"
+          echo "${ANDROID_HOME}/build-tools/${ANDROID_BUILD_TOOLS_VERSION}" >> "$GITHUB_PATH"
+
+      - name: Validate release and build manifest
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const cp = require('node:child_process');
+          const crypto = require('node:crypto');
+
+          const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+          const release = event.release;
+          if (!release || release.draft || release.prerelease) throw new Error('Only published stable releases can update latest.json.');
+
+          const tag = release.tag_name || '';
+          const match = tag.match(/^v?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/);
+          if (!match) throw new Error(`Release tag "${tag}" must use semantic version X.Y.Z (optional leading v).`);
+          const version = match.slice(1).join('.');
+          const assets = (release.assets || []).filter(a => a.state === 'uploaded');
+          const apks = assets.filter(a => a.name === 'app-release.apk');
+          if (apks.length !== 1) throw new Error('Upload exactly one uploaded APK named app-release.apk before publishing the release.');
+          const apk = apks[0];
+          if (!apk.browser_download_url || !apk.size || !/^application\\/(vnd\\.android\\.package-archive|octet-stream)$/.test(apk.content_type || '')) {
+            throw new Error('The app-release.apk asset is missing a valid download URL, size, or Android APK content type.');
+          }
+
+          const apkPath = 'app-release.apk';
+          cp.execFileSync('curl', ['--fail', '--location', '--retry', '3', '--output', apkPath, apk.browser_download_url]);
+          const badging = cp.execFileSync('aapt', ['dump', 'badging', apkPath], { encoding: 'utf8' });
+          const packageLine = badging.split('\\n').find(line => line.startsWith('package:')) || '';
+          const versionCodeMatch = packageLine.match(/versionCode='(\\d+)'/);
+          const apkPackageMatch = packageLine.match(/name='([^']+)'/);
+          if (!versionCodeMatch || apkPackageMatch?.[1] !== 'com.pixelsend.app') {
+            throw new Error('APK metadata is invalid or package name is not com.pixelsend.app.');
+          }
+          const versionCode = Number(versionCodeMatch[1]);
+          if (!Number.isSafeInteger(versionCode) || versionCode < 1) throw new Error('APK versionCode is invalid.');
+
+          const manifestPath = 'latest.json';
+          const current = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+          if (current.schemaVersion !== 1 || current.appId !== 'com.pixelsend.app' || current.channel !== 'stable') {
+            throw new Error('Existing latest.json has an unsupported schema or app identity.');
+          }
+          if (versionCode <= Number(current.latest?.versionCode || 0)) {
+            throw new Error(`APK versionCode ${versionCode} must be greater than the currently published ${current.latest?.versionCode}.`);
+          }
+          const currentVersion = String(current.latest?.version || '0.0.0').split('.').map(Number);
+          const nextVersion = match.slice(1).map(Number);
+          const isNewer = nextVersion.some((n, i) => n > (currentVersion[i] || 0) && nextVersion.slice(0, i).every((p, j) => p === (currentVersion[j] || 0)));
+          if (!isNewer) throw new Error(`Release ${version} is not newer than the current stable release ${current.latest?.version}.`);
+
+          const digest = apk.digest?.match(/^sha256:([a-f0-9]{64})$/i)?.[1]
+            || crypto.createHash('sha256').update(fs.readFileSync(apkPath)).digest('hex');
+          const releaseUrl = release.html_url || `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/tag/${tag}`;
+          const body = String(release.body || '').trim();
+          const highlights = body.split('\\n')
+            .map(line => line.trim().replace(/^[-*+]\\s+/, '').replace(/^\\d+[.)]\\s+/, '').replace(/^#+\\s*/, ''))
+            .filter(line => line && line.length <= 180 && !/^https?:\\/\\//i.test(line))
+            .slice(0, 5);
+
+          const latest = {
+            version,
+            versionCode,
+            tag,
+            title: release.name || `Pixel Send v${version}`,
+            releaseNotesUrl: releaseUrl,
+            apkUrl: apk.browser_download_url,
+            apkFile: apk.name,
+            apkSize: apk.size,
+            sha256: digest
+          };
+          const nextManifest = {
+            schemaVersion: 1,
+            status: 'published',
+            appId: 'com.pixelsend.app',
+            appName: 'Pixel Send',
+            channel: 'stable',
+            latest,
+            highlights,
+            note: `Pixel Send v${version} متاح الآن.`
+          };
+          fs.writeFileSync(manifestPath, JSON.stringify(nextManifest, null, 2) + '\\n');
+          fs.mkdirSync('releases', { recursive: true });
+          fs.writeFileSync(`releases/v${version}.json`, JSON.stringify({
+            schemaVersion: 1,
+            appId: 'com.pixelsend.app',
+            channel: 'stable',
+            release: latest,
+            highlights,
+            notes: body
+          }, null, 2) + '\\n');
+          console.log(`Prepared manifest for Pixel Send ${version} (versionCode ${versionCode}).`);
+          NODE
+
+      - name: Commit and publish latest.json
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json "releases/v"*.json
+          if git diff --cached --quiet; then
+            echo "No manifest changes to publish."
+            exit 0
+          fi
+          git commit -m "chore(releases): publish Pixel Send ${{ github.event.release.tag_name }}"
+          git push origin HEAD:main
