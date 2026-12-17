@@ -48,22 +48,22 @@ jobs:
           if (!release || release.draft || release.prerelease) throw new Error('Only published stable releases can update latest.json.');
 
           const tag = release.tag_name || '';
-          const match = tag.match(/^v?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$/);
+          const match = tag.match(/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
           if (!match) throw new Error(`Release tag "${tag}" must use semantic version X.Y.Z (optional leading v).`);
           const version = match.slice(1).join('.');
           const assets = (release.assets || []).filter(a => a.state === 'uploaded');
           const apks = assets.filter(a => a.name === 'app-release.apk');
           if (apks.length !== 1) throw new Error('Upload exactly one uploaded APK named app-release.apk before publishing the release.');
           const apk = apks[0];
-          if (!apk.browser_download_url || !apk.size || !/^application\\/(vnd\\.android\\.package-archive|octet-stream)$/.test(apk.content_type || '')) {
+          if (!apk.browser_download_url || !apk.size || !/^application\/(vnd\.android\.package-archive|octet-stream)$/.test(apk.content_type || '')) {
             throw new Error('The app-release.apk asset is missing a valid download URL, size, or Android APK content type.');
           }
 
           const apkPath = 'app-release.apk';
           cp.execFileSync('curl', ['--fail', '--location', '--retry', '3', '--output', apkPath, apk.browser_download_url]);
           const badging = cp.execFileSync('aapt', ['dump', 'badging', apkPath], { encoding: 'utf8' });
-          const packageLine = badging.split('\\n').find(line => line.startsWith('package:')) || '';
-          const versionCodeMatch = packageLine.match(/versionCode='(\\d+)'/);
+          const packageLine = badging.split('\n').find(line => line.startsWith('package:')) || '';
+          const versionCodeMatch = packageLine.match(/versionCode='(\d+)'/);
           const apkPackageMatch = packageLine.match(/name='([^']+)'/);
           if (!versionCodeMatch || apkPackageMatch?.[1] !== 'com.pixelsend.app') {
             throw new Error('APK metadata is invalid or package name is not com.pixelsend.app.');
@@ -88,9 +88,9 @@ jobs:
             || crypto.createHash('sha256').update(fs.readFileSync(apkPath)).digest('hex');
           const releaseUrl = release.html_url || `https://github.com/${process.env.GITHUB_REPOSITORY}/releases/tag/${tag}`;
           const body = String(release.body || '').trim();
-          const highlights = body.split('\\n')
-            .map(line => line.trim().replace(/^[-*+]\\s+/, '').replace(/^\\d+[.)]\\s+/, '').replace(/^#+\\s*/, ''))
-            .filter(line => line && line.length <= 180 && !/^https?:\\/\\//i.test(line))
+          const highlights = body.split('\n')
+            .map(line => line.trim().replace(/^[-*+]\s+/, '').replace(/^\d+[.)]\s+/, '').replace(/^#+\s*/, ''))
+            .filter(line => line && line.length <= 180 && !/^https?:\/\//i.test(line))
             .slice(0, 5);
 
           const latest = {
@@ -114,7 +114,7 @@ jobs:
             highlights,
             note: `Pixel Send v${version} متاح الآن.`
           };
-          fs.writeFileSync(manifestPath, JSON.stringify(nextManifest, null, 2) + '\\n');
+          fs.writeFileSync(manifestPath, JSON.stringify(nextManifest, null, 2) + '\n');
           fs.mkdirSync('releases', { recursive: true });
           fs.writeFileSync(`releases/v${version}.json`, JSON.stringify({
             schemaVersion: 1,
@@ -123,7 +123,7 @@ jobs:
             release: latest,
             highlights,
             notes: body
-          }, null, 2) + '\\n');
+          }, null, 2) + '\n');
           console.log(`Prepared manifest for Pixel Send ${version} (versionCode ${versionCode}).`);
           NODE
 
