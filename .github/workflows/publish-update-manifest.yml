@@ -3,6 +3,10 @@ name: Publish Pixel Send update manifest
 on:
   release:
     types: [published]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-update-manifest.yml'
 
 permissions:
   contents: write
@@ -34,6 +38,8 @@ jobs:
       - name: Validate release and build manifest
         env:
           GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           node <<'NODE'
@@ -42,7 +48,11 @@ jobs:
           const crypto = require('node:crypto');
 
           const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
-          const release = event.release;
+          let release = event.release;
+          if (process.env.GITHUB_EVENT_NAME === 'push') {
+            const response = cp.execFileSync('gh', ['api', `repos/${process.env.GITHUB_REPOSITORY}/releases/latest`], { encoding: 'utf8', env: process.env });
+            release = JSON.parse(response);
+          }
           if (!release || release.draft || release.prerelease) throw new Error('Only published stable releases can update latest.json.');
 
           const tag = release.tag_name || '';
