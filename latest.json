@@ -5,15 +5,22 @@
   "appName": "Pixel Send",
   "channel": "stable",
   "latest": {
-    "version": "1.4.2",
-    "versionCode": 16,
-    "tag": "v1.4.2",
-    "title": "Pixel Send v1.4.2",
-    "releaseNotesUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/tag/v1.4.2",
-    "apkUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/download/v1.4.2/app-release.apk",
+    "version": "1.4.3",
+    "versionCode": 17,
+    "tag": "v1.4.3",
+    "title": "Pixel Send v1.4.3",
+    "releaseNotesUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/tag/v1.4.3",
+    "apkUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/download/v1.4.3/app-release.apk",
     "apkFile": "app-release.apk",
-    "apkSize": 2624926,
-    "sha256": "27e76757ee8b205c39f9810081599705423df4c70334a36e4426e0e63217648f"
+    "apkSize": 2636821,
+    "sha256": "4d3fac1143ac98ce3a0a76ff6d7a987667a47a8341587ff5ceb98377bc5416b7"
   },
-  "note": "Pixel Send v1.4.2 متاح الآن."
+  "highlights": [
+    "Pixel Send v1.4.3 — تحسينات الأداء والاستقرار",
+    "أبرز التحسينات",
+    "واجهة جديدة: تحديث التصميم البصري وتحسين تجربة الاستخدام وتناسق العناصر.",
+    "استهلاك الإنترنت: تحسين كفاءة نقل البيانات وتقليل الطلبات والعمليات الشبكية غير الضرورية.",
+    "استقرار أعلى: تحسين معالجة الأخطاء والمزامنة وإدارة الاتصال."
+  ],
+  "note": "Pixel Send v1.4.3 متاح الآن."
 }
