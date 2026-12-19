@@ -5,22 +5,22 @@
   "appName": "Pixel Send",
   "channel": "stable",
   "latest": {
-    "version": "1.4.4",
-    "versionCode": 18,
-    "tag": "v1.4.4",
-    "title": "Pixel Send v1.4.4",
-    "releaseNotesUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/tag/v1.4.4",
-    "apkUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/download/v1.4.4/app-release.apk",
+    "version": "1.4.5",
+    "versionCode": 19,
+    "tag": "v1.4.5",
+    "title": "Pixel Send v1.4.5",
+    "releaseNotesUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/tag/v1.4.5",
+    "apkUrl": "https://github.com/AsemAliALzorqy/pixel-releases/releases/download/v1.4.5/app-release.apk",
     "apkFile": "app-release.apk",
-    "apkSize": 2655077,
-    "sha256": "324a1a60f2c808cd20ea3bdbbc1ffabb9ac18c535759f9072449f523dcb270f2"
+    "apkSize": 2554726,
+    "sha256": "e5f6a1f57a07d39499d94f2e817ffd88ab11edae56f2fb18edeba2c000163dfc"
   },
   "highlights": [
-    "Pixel Send V1.4.4",
-    "إصدار يركّز على الثبات وتوفير البيانات، ليعمل التطبيق بسلاسة حتى مع الإنترنت الضعيف والباقات المحدودة.",
-    "✨ الجديد",
-    "**فتح الملفات وحفظها:** افتح ملفات PDF والمستندات والملفات المضغوطة بتطبيقات هاتفك مباشرة، واحفظها في مجلد التنزيلات.",
-    "**دعم الملفات المضغوطة (ZIP):** إرسال ملفات ZIP وJSON وMarkdown وXML والصوت والفيديو كمرفقات."
+    "Pixel Send V1.4.5",
+    "تحديث يركّز على خصوصيتك وجمال الواجهة.",
+    "الجديد",
+    "🔒 بحث يحمي خصوصيتك",
+    "لا اقتراحات أثناء الكتابة. يظهر الشخص فقط إذا كتبت اسمه `@username` كاملاً كما هو ثم ضغطت «بحث»."
   ],
-  "note": "Pixel Send v1.4.4 متاح الآن."
+  "note": "Pixel Send v1.4.5 متاح الآن."
 }
