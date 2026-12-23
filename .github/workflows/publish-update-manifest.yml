@@ -35,66 +35,66 @@ jobs:
           export PATH="$tools:$PATH"
           node <<'NODE'
           const fs = require('node:fs'), cp = require('node:child_process'), crypto = require('node:crypto');
-          const run = (cmd, args, options = {}) => cp.execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...options }).trim();
-          const repo = process.env.GITHUB_REPOSITORY;
+          const run = (tool, ...args) => cp.execFileSync(tool, args, { encoding: 'utf8', maxBuffer: 64e6 });
+          const stop = text => { console.log(`::error::${text}`); process.exit(1); };
+
+          // Each app asks its own file and is never offered the other one.
+          const APPS = {
+            'com.pixelsend.app.e2ee': 'e2ee/latest.json',
+            'com.pixelsend.app': 'latest.json'
+          };
+          // Android refuses an update signed with another key.
+          const KEY = '62e01dc4294a5e44b85a5dc1cd661e7698eb4a62866763034870fd714a6447bc';
+
           const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
-          let release = event.release;
-          if (process.env.GITHUB_EVENT_NAME !== 'release') {
-            release = JSON.parse(run('gh', ['api', `repos/${repo}/releases/latest`]));
+          const release = event.release || JSON.parse(run('gh', 'api', `repos/${process.env.GITHUB_REPOSITORY}/releases/latest`));
+
+          const apks = (release.assets || []).filter(file => file.state === 'uploaded' && /\.apk$/i.test(file.name));
+          if (apks.length !== 1) stop(`أرفق ملف APK واحداً في الإصدار. الموجود الآن: ${apks.length}. بعد إصلاحه اضغط Run workflow.`);
+          const apk = apks[0], file = `${process.env.RUNNER_TEMP}/app.apk`;
+          run('curl', '--fail', '--silent', '--show-error', '--location', '--retry', '3', '--output', file, apk.browser_download_url);
+
+          const line = run('aapt', 'dump', 'badging', file).split('\n').find(text => text.startsWith('package:')) || '';
+          const read = name => (line.match(new RegExp(` ${name}='([^']*)'`)) || [])[1] || '';
+          const appId = read('name'), version = read('versionName'), versionCode = Number(read('versionCode'));
+          const target = Object.hasOwn(APPS, appId) ? APPS[appId] : stop(`هذا الملف ليس تطبيق Pixel Send: ${appId}`);
+          if (!version || !Number.isSafeInteger(versionCode) || versionCode < 1) stop('رقم الإصدار داخل ملف APK غير صالح.');
+
+          const keys = [...run('apksigner', 'verify', '--print-certs', file).matchAll(/^Signer .*certificate SHA-256 digest: ([0-9a-f]{64})/gm)].map(found => found[1]);
+          if (!keys.length || keys.some(key => key !== KEY)) stop('ملف APK موقّع بمفتاح آخر، ولن يُثبَّت فوق النسخة الحالية. لم يُعلن عنه.');
+
+          const tag = release.tag_name || '';
+          if (tag.replace(/^(e2ee-)?v?/, '') !== version) stop(`الوسم ${tag} لا يطابق الرقم داخل ملف APK وهو ${version}. لم يُعلن عنه.`);
+
+          const now = fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')).latest || {} : {};
+          const sha256 = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+          if (now.versionCode === versionCode && now.sha256 === sha256 && now.apkUrl === apk.browser_download_url) { console.log(`${version} (${versionCode}) is already announced.`); process.exit(0); }
+          if (versionCode < (now.versionCode || 0) || (versionCode === now.versionCode && version !== now.version)) {
+            stop(`الرقم الداخلي في ملف APK هو ${versionCode}، ويجب أن يكون أعلى من المنشور ${now.versionCode}. ابنِ الملف برقم أعلى.`);
           }
-          if (!release || release.draft || release.prerelease) throw new Error('لا يمكن نشر تحديث إلا لإصدار مستقر منشور.');
 
-          const tag = String(release.tag_name || '');
-          const match = tag.match(/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
-          if (!match) throw new Error(`وسم الإصدار غير صالح: ${tag}. استخدم X.Y.Z مثل v1.4.7.`);
-          const version = match.slice(1).join('.');
-          const assets = (release.assets || []).filter(a => a.state === 'uploaded');
-          const apks = assets.filter(a => a.name.toLowerCase().endsWith('.apk'));
-          if (apks.length !== 1) throw new Error('يجب إرفاق ملف APK واحد فقط بالإصدار.');
-          const apk = apks[0];
-          if (!apk.browser_download_url || !apk.size) throw new Error('ملف APK لا يحتوي على رابط تنزيل أو حجم صالح.');
+          // The app shows up to five short lines: the bullets of the description, or its plain lines.
+          const lines = String(release.body || '').split('\n').map(text => text.trim());
+          const bullet = /^([-*+•]|\d+[.)])\s+/;
+          const bullets = lines.filter(text => bullet.test(text));
+          const highlights = (bullets.length ? bullets : lines.filter(text => !/^(#|<|---|https?:)/.test(text)))
+            .map(text => text.replace(bullet, '').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*\*|__|`/g, '').trim())
+            .filter(Boolean).map(text => text.length > 180 ? `${text.slice(0, 179).trimEnd()}…` : text).slice(0, 5);
 
-          const apkPath = 'release.apk';
-          run('curl', ['--fail', '--location', '--retry', '3', '--output', apkPath, apk.browser_download_url], { encoding: 'utf8' });
-          const badging = run('aapt', ['dump', 'badging', apkPath]);
-          const packageLine = badging.split('\n').find(line => line.startsWith('package:')) || '';
-          const packageName = packageLine.match(/name='([^']+)'/)?.[1];
-          const versionCode = Number(packageLine.match(/versionCode='(\d+)'/)?.[1]);
-          const apkVersion = packageLine.match(/versionName='([^']+)'/)?.[1];
-          if (packageName !== 'com.pixelsend.app') throw new Error(`معرّف التطبيق غير صحيح: ${packageName || 'غير معروف'}.`);
-          if (!Number.isSafeInteger(versionCode) || versionCode < 1) throw new Error('رقم البناء versionCode غير صالح.');
-          if (apkVersion && apkVersion !== version) throw new Error(`نسخة APK (${apkVersion}) لا تطابق وسم الإصدار (${version}).`);
-
-          const manifestPath = 'latest.json';
-          const current = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-          if (current.schemaVersion !== 1 || current.appId !== 'com.pixelsend.app' || current.channel !== 'stable') throw new Error('ملف latest.json الحالي غير متوافق مع مخطط التطبيق.');
-          if (versionCode <= Number(current.latest?.versionCode || 0)) throw new Error(`رقم البناء ${versionCode} يجب أن يكون أعلى من الإصدار المنشور ${current.latest?.versionCode}.`);
-          const currentVersion = String(current.latest?.version || '0.0.0').split('.').map(Number);
-          const nextVersion = match.slice(1).map(Number);
-          const isNewer = nextVersion.some((n, i) => n > (currentVersion[i] || 0) && nextVersion.slice(0, i).every((p, j) => p === (currentVersion[j] || 0)));
-          if (!isNewer) throw new Error(`الإصدار ${version} ليس أحدث من الإصدار الحالي ${current.latest?.version}.`);
-
-          const digest = apk.digest?.match(/^sha256:([a-f0-9]{64})$/i)?.[1] || crypto.createHash('sha256').update(fs.readFileSync(apkPath)).digest('hex');
-          const releaseUrl = release.html_url || `https://github.com/${repo}/releases/tag/${tag}`;
-          const body = String(release.body || '').trim();
-          const highlights = body.split('\n').map(line => line.trim().replace(/^[-*+]\s+/, '').replace(/^\d+[.)]\s+/, '').replace(/^#+\s*/, '')).filter(line => line && line.length <= 180 && !/^https?:\/\//i.test(line)).slice(0, 5);
-          const latest = { version, versionCode, tag, title: release.name || `Pixel Send v${version}`, releaseNotesUrl: releaseUrl, apkUrl: apk.browser_download_url, apkFile: apk.name, apkSize: apk.size, sha256: digest };
-          const nextManifest = { schemaVersion: 1, status: 'published', appId: 'com.pixelsend.app', appName: 'Pixel Send', channel: 'stable', latest, highlights, note: `Pixel Send v${version} متاح الآن.` };
-          fs.writeFileSync(manifestPath, JSON.stringify(nextManifest, null, 2) + '\n');
-          fs.mkdirSync('releases', { recursive: true });
-          fs.writeFileSync(`releases/v${version}.json`, JSON.stringify({ schemaVersion: 1, appId: 'com.pixelsend.app', channel: 'stable', release: latest, highlights, notes: body }, null, 2) + '\n');
-          console.log(`Prepared manifest for Pixel Send ${version} (versionCode ${versionCode}).`);
+          const latest = { version, versionCode, tag, title: release.name || `Pixel Send v${version}`, releaseNotesUrl: release.html_url,
+            apkUrl: apk.browser_download_url, apkFile: apk.name, apkSize: fs.statSync(file).size, sha256, highlights };
+          fs.mkdirSync('e2ee', { recursive: true });
+          fs.writeFileSync(target, `${JSON.stringify({ schemaVersion: 1, status: 'published', appId, appName: 'Pixel Send', channel: 'stable',
+            publishedAt: release.published_at, latest, highlights, note: `Pixel Send v${version} متاح الآن.` }, null, 2)}\n`);
+          console.log(`${target}: ${version} (${versionCode})`);
           NODE
 
-      - name: Commit and publish latest.json
+      - name: Publish it
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add latest.json "releases/v"*.json
-          if git diff --cached --quiet; then
-            echo "No manifest changes to publish."
-            exit 0
-          fi
-          git commit -m "chore(releases): publish Pixel Send update manifest"
+          for file in latest.json e2ee/latest.json; do if [ -f "$file" ]; then git add "$file"; fi; done
+          if git diff --cached --quiet; then echo "Nothing new to announce."; exit 0; fi
+          git commit -m "chore(releases): announce the newest Pixel Send"
           git push origin HEAD:main
