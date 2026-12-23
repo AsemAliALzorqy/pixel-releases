@@ -60,8 +60,11 @@ jobs:
           const target = Object.hasOwn(APPS, appId) ? APPS[appId] : stop(`هذا الملف ليس تطبيق Pixel Send: ${appId}`);
           if (!version || !Number.isSafeInteger(versionCode) || versionCode < 1) stop('رقم الإصدار داخل ملف APK غير صالح.');
 
-          const keys = [...run('apksigner', 'verify', '--print-certs', file).matchAll(/^Signer .*certificate SHA-256 digest: ([0-9a-f]{64})/gm)].map(found => found[1]);
-          if (!keys.length || keys.some(key => key !== KEY)) stop('ملف APK موقّع بمفتاح آخر، ولن يُثبَّت فوق النسخة الحالية. لم يُعلن عنه.');
+          // apksigner refuses a damaged file itself. The words before the digest differ between its versions.
+          const signed = run('apksigner', 'verify', '--print-certs', file).split('\n').filter(text => /certificate SHA-256 digest:/i.test(text) && !/source stamp/i.test(text));
+          const keys = signed.map(text => (text.match(/digest:\s*([0-9a-f]{64})\s*$/i) || [])[1]);
+          if (!keys.length) stop('تعذرت قراءة مفتاح التوقيع من ملف APK. لم يُعلن عنه.');
+          if (keys.some(key => !key || key.toLowerCase() !== KEY)) { console.log(signed.join('\n')); stop('ملف APK موقّع بمفتاح آخر، ولن يُثبَّت فوق النسخة الحالية. لم يُعلن عنه.'); }
 
           const tag = release.tag_name || '';
           if (tag.replace(/^(e2ee-)?v?/, '') !== version) stop(`الوسم ${tag} لا يطابق الرقم داخل ملف APK وهو ${version}. لم يُعلن عنه.`);

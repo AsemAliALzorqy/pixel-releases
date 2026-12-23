@@ -1,5 +1,5 @@
 # Release history
 
-This directory contains version-specific release metadata for published Pixel Send Android releases.
+Metadata of the releases of the previous app (`com.pixelsend.app`), up to 1.4.5. Kept as it is.
 
-Do not add an entry until the APK has been built, signed with the production signing key, verified, and published as a GitHub Release.
+Newer versions are on the Releases page; the app reads `e2ee/latest.json`, which the workflow writes.
